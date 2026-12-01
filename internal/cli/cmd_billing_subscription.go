@@ -122,7 +122,7 @@ func (a *app) subscriptionChangeError(err error, operationID string) error {
 	case "subscription_not_found":
 		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("This workspace has no Team or Business plan to change.", "Cet espace de travail n’a pas de forfait Team ou Business à modifier."))
 	case "subscription_not_cancellable":
-		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("The plan cannot be changed now: it is waiting for its first payment or has already ended.", "Le forfait ne peut pas être modifié maintenant : il attend son premier paiement ou a déjà pris fin."))
+		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("The plan cannot be changed now: it is waiting for its first payment or has already ended.", "Le forfait ne peut pas être modifié maintenant : il attend son premier paiement ou a déjà pris fin."))
 	case "subscription_change_requires_person":
 		cliErr = newError(apiErr.Code, exitAccessDenied, "%s", a.text("Cancelling or resuming a plan needs a person signed in, not an API key.", "Annuler ou garder un forfait exige une personne connectée, pas une clé d’API."))
 	case "operation_conflict":
@@ -139,7 +139,7 @@ func (a *app) subscriptionChangeError(err error, operationID string) error {
 			return mapped
 		}
 	}
-	cliErr.Message += "\n" + fmt.Sprintf(a.text("Operation ID: %s", "ID d’opération : %s"), display(operationID))
+	cliErr.Message += "\n" + fmt.Sprintf(a.text("Operation ID: %s", "ID d’opération : %s"), display(operationID))
 	return cliErr
 }
 
