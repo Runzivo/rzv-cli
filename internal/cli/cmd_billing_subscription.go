@@ -121,6 +121,8 @@ func (a *app) subscriptionChangeError(err error, operationID string) error {
 		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("This is a complimentary plan from Runzivo. Contact support to change it.", "Ce forfait est offert par Runzivo. Communiquez avec le soutien pour le modifier."))
 	case "subscription_not_found":
 		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("This workspace has no Team or Business plan to change.", "Cet espace de travail n’a pas de forfait Team ou Business à modifier."))
+	case "subscription_not_cancelled":
+		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("This plan isn't cancelled, so there is nothing to resume.", "Ce forfait n’est pas annulé, il n’y a donc rien à garder."))
 	case "subscription_not_cancellable":
 		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("The plan cannot be changed now: it is waiting for its first payment or has already ended.", "Le forfait ne peut pas être modifié maintenant : il attend son premier paiement ou a déjà pris fin."))
 	case "subscription_change_requires_person":

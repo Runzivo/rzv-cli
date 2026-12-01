@@ -74,6 +74,10 @@ func TestBillingCancelAndResume(t *testing.T) {
 		t.Fatalf("resume fr-CA: %d %q", code, out)
 	}
 	delete(h.env, "LANG")
+	h.json("POST /v1/customer/tenants/t-1/billing/subscription/resume", 409, `{"error":{"code":"subscription_not_cancelled"}}`)
+	if exit, _, errOut := h.run("billing", "resume", "--operation-id", "op-5"); exit != exitFailure || !strings.Contains(errOut, "nothing to resume") || !strings.Contains(errOut, "Operation ID: op-5") {
+		t.Fatalf("resume of an active plan: %d %q", exit, errOut)
+	}
 	if code, _, _ := h.run("billing", "resume", "--reason", "other"); code != exitUsage {
 		t.Fatalf("resume with a survey flag = %d; want usage", code)
 	}
