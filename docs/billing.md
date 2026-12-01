@@ -41,8 +41,9 @@ Code redemption requires the workspace's `billing:write` permission. It works wi
 - Optional exit survey: `--reason <too_expensive|missing_feature|switching_provider|not_using_enough|performance_reliability|temporary_pause|other>`, `--feedback <text>` (at most 1000 characters) and `--come-back <yes|maybe|no>`.
 - `rzv billing resume` withdraws the cancellation before the period ends, so the plan renews as usual.
 - Both need a workspace owner or administrator signed in as a person and a fresh confirmation; API keys are refused.
-- `--operation-id <id>` makes a retry safe; `rzv` generates one when it is omitted and prints it when the payment provider does not answer.
+- `--operation-id <id>` makes a retry safe; `rzv` generates one when it is omitted and prints it with every failure. After `provider_unavailable`, retry with the same ID.
 - `--json` prints `{"workspace_id", "operation_id", "subscription_change":{"operation_id","subscription_id","action","cancel_at_period_end","cancels_at","period_end"}}`.
-- Refusals: a GitHub Marketplace plan (change it on GitHub), a complimentary plan (contact support), no plan, or a plan still waiting for its first payment.
+- Refusals: a GitHub Marketplace plan (change it on GitHub), a complimentary plan (contact support), no plan, a plan still waiting for its first payment, or a request overtaken by a newer change of the plan (`operation_superseded`).
+- Messages follow `LANG` (English or Canadian French).
 
 Back to [Workspace commands](workspace-commands.md).

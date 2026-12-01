@@ -22,7 +22,7 @@ func TestBillingCancelAndResume(t *testing.T) {
 	if code, _, errOut := h.run("billing", "cancel"); code != exitUsage || !strings.Contains(errOut, "--yes") || len(seen) != 0 {
 		t.Fatalf("cancel without --yes: %d %q sent=%d", code, errOut, len(seen))
 	}
-	if code, out, errOut := h.run("billing", "cancel", "--yes", "--reason", "too_expensive", "--feedback", "Cheaper please", "--come-back", "maybe", "--operation-id", "op-1"); code != 0 || !strings.Contains(out, "stays active until 2026-12-31T00:00:00Z (UTC)") || !strings.Contains(out, "rzv billing resume") {
+	if code, out, errOut := h.run("billing", "cancel", "--yes", "--reason", "too_expensive", "--feedback", "Cheaper please", "--come-back", "maybe", "--operation-id", "op-1"); code != 0 || !strings.Contains(out, "stays active until 2026-12-31 (UTC);") || !strings.Contains(out, "rzv billing resume") {
 		t.Fatalf("cancel: %d %q %q", code, out, errOut)
 	}
 	survey, _ := seen[0]["survey"].(map[string]any)
@@ -48,22 +48,32 @@ func TestBillingCancelAndResume(t *testing.T) {
 	for code, want := range map[string]string{
 		"subscription_managed_by_github": "Change or cancel it on GitHub",
 		"subscription_complimentary":     "Contact support",
-		"provider_unavailable":           "Retry with --operation-id op-2",
+		"provider_unavailable":           "retry with the same --operation-id",
 	} {
 		status := 409
 		if code == "provider_unavailable" {
 			status = 502
 		}
 		h.json("POST /v1/customer/tenants/t-1/billing/subscription/cancel", status, `{"error":{"code":"`+code+`"}}`)
-		if exit, _, errOut := h.run("billing", "cancel", "--yes", "--operation-id", "op-2"); exit == 0 || !strings.Contains(errOut, want) {
+		if exit, _, errOut := h.run("billing", "cancel", "--yes", "--operation-id", "op-2"); exit == 0 || !strings.Contains(errOut, want) || !strings.Contains(errOut, "Operation ID: op-2") {
 			t.Fatalf("%s: %d %q", code, exit, errOut)
 		}
 	}
 
+	// Any other failure also names the operation ID.
+	h.json("POST /v1/customer/tenants/t-1/billing/subscription/cancel", 500, `{"error":{"code":"internal_error"}}`)
+	if exit, _, errOut := h.run("billing", "cancel", "--yes", "--operation-id", "op-4"); exit == 0 || !strings.Contains(errOut, "Operation ID: op-4") {
+		t.Fatalf("internal error: %d %q", exit, errOut)
+	}
 	h.json("POST /v1/customer/tenants/t-1/billing/subscription/resume", 200, `{"operation_id":"op-3","subscription_id":"sub-1","action":"resume","cancel_at_period_end":false,"cancels_at":null,"period_end":"2026-12-31T00:00:00Z"}`)
 	if code, out, _ := h.run("billing", "resume"); code != 0 || !strings.Contains(out, "will renew as usual") {
 		t.Fatalf("resume: %d %q", code, out)
 	}
+	h.env["LANG"] = "fr_CA.UTF-8"
+	if code, out, _ := h.run("billing", "resume"); code != 0 || !strings.Contains(out, "sera renouvelé comme d’habitude") {
+		t.Fatalf("resume fr-CA: %d %q", code, out)
+	}
+	delete(h.env, "LANG")
 	if code, _, _ := h.run("billing", "resume", "--reason", "other"); code != exitUsage {
 		t.Fatalf("resume with a survey flag = %d; want usage", code)
 	}

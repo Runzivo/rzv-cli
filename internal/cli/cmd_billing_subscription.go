@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"time"
 	"unicode/utf8"
 
 	"github.com/Runzivo/rzv-cli/internal/api"
@@ -30,19 +31,23 @@ func runBillingCancel(a *app, cmd *command) error {
 	}
 	survey := &api.CancellationSurvey{Reason: cmd.options["reason"], Improvement: cmd.options["feedback"], ComeBack: cmd.options["come-back"]}
 	if survey.Reason != "" && !cancellationReasons[survey.Reason] {
-		return usageError("--reason must be one of too_expensive, missing_feature, switching_provider, not_using_enough, performance_reliability, temporary_pause, other.")
+		return usageError("%s", a.text(
+			"--reason must be one of too_expensive, missing_feature, switching_provider, not_using_enough, performance_reliability, temporary_pause, other.",
+			"--reason doit être too_expensive, missing_feature, switching_provider, not_using_enough, performance_reliability, temporary_pause ou other."))
 	}
 	if survey.ComeBack != "" && survey.ComeBack != "yes" && survey.ComeBack != "maybe" && survey.ComeBack != "no" {
-		return usageError("--come-back must be yes, maybe or no.")
+		return usageError("%s", a.text("--come-back must be yes, maybe or no.", "--come-back doit être yes, maybe ou no."))
 	}
 	if utf8.RuneCountInString(survey.Improvement) > maxFeedbackChars {
-		return usageError("--feedback can be at most %d characters.", maxFeedbackChars)
+		return usageError("%s", fmt.Sprintf(a.text("--feedback can be at most %d characters.", "--feedback peut contenir au plus %d caractères."), maxFeedbackChars))
 	}
 	if *survey == (api.CancellationSurvey{}) {
 		survey = nil
 	}
 	if !cmd.flags["yes"] {
-		return usageError("%s", "This cancels the workspace's plan at the end of its paid period. The plan, its included minutes and credit stay usable until then; nothing is refunded. Run again with --yes to cancel.\n"+billingCancelUsage)
+		return usageError("%s", a.text(
+			"This cancels the workspace's plan at the end of its paid period. The plan, its included minutes and credit stay usable until then; nothing is refunded. Run again with --yes to cancel.",
+			"Cette commande annule le forfait de l’espace de travail à la fin de la période payée. Le forfait, ses minutes incluses et le crédit restent utilisables d’ici là; rien n’est remboursé. Relancez la commande avec --yes pour annuler.")+"\n"+billingCancelUsage)
 	}
 	operationID := cmd.options["operation-id"]
 	if operationID == "" {
@@ -58,13 +63,16 @@ func runBillingCancel(a *app, cmd *command) error {
 		return err
 	})
 	if err != nil {
-		return subscriptionChangeError(err, operationID)
+		return a.subscriptionChangeError(err, operationID)
 	}
 	ends := result.CancelsAt
 	if ends == nil {
 		ends = result.PeriodEnd
 	}
-	text := fmt.Sprintf("We're sorry to see you go. The plan for workspace %s is cancelled and stays active until %s; its included minutes and credit stay usable until then.\nChanged your mind? Run `rzv billing resume` before then.", display(id), endsOn(ends))
+	text := fmt.Sprintf(a.text(
+		"We're sorry to see you go. The plan for workspace %s is cancelled and stays active until %s; its included minutes and credit stay usable until then.\nChanged your mind? Run `rzv billing resume` before then.",
+		"Nous sommes désolés de vous voir partir. Le forfait de l’espace de travail %s est annulé et reste actif jusqu’au %s; ses minutes incluses et le crédit restent utilisables d’ici là.\nVous avez changé d’avis? Lancez `rzv billing resume` avant cette date."),
+		display(id), a.endsOn(ends))
 	a.output(cmd, map[string]any{"workspace_id": id, "operation_id": operationID, "subscription_change": result}, text)
 	return nil
 }
@@ -91,37 +99,59 @@ func runBillingResume(a *app, cmd *command) error {
 		return err
 	})
 	if err != nil {
-		return subscriptionChangeError(err, operationID)
+		return a.subscriptionChangeError(err, operationID)
 	}
-	a.output(cmd, map[string]any{"workspace_id": id, "operation_id": operationID, "subscription_change": result}, "The plan for workspace "+display(id)+" will renew as usual.")
+	a.output(cmd, map[string]any{"workspace_id": id, "operation_id": operationID, "subscription_change": result},
+		fmt.Sprintf(a.text("The plan for workspace %s will renew as usual.", "Le forfait de l’espace de travail %s sera renouvelé comme d’habitude."), display(id)))
 	return nil
 }
 
-// subscriptionChangeError explains the refusals of a plan cancellation.
-func subscriptionChangeError(err error, operationID string) error {
+// subscriptionChangeError explains the refusals of a plan cancellation and
+// always names the operation ID, so a retry or a support request can quote it.
+func (a *app) subscriptionChangeError(err error, operationID string) error {
 	var apiErr *api.Error
 	if !errors.As(err, &apiErr) {
 		return err
 	}
+	var cliErr *Error
 	switch apiErr.Code {
 	case "subscription_managed_by_github":
-		return newError(apiErr.Code, exitFailure, "This plan is billed through GitHub Marketplace. Change or cancel it on GitHub.")
+		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("This plan is billed through GitHub Marketplace. Change or cancel it on GitHub.", "Ce forfait est facturé par GitHub Marketplace. Modifiez-le ou annulez-le sur GitHub."))
 	case "subscription_complimentary":
-		return newError(apiErr.Code, exitFailure, "This is a complimentary plan from Runzivo. Contact support to change it.")
+		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("This is a complimentary plan from Runzivo. Contact support to change it.", "Ce forfait est offert par Runzivo. Communiquez avec le soutien pour le modifier."))
 	case "subscription_not_found":
-		return newError(apiErr.Code, exitFailure, "This workspace has no Team or Business plan to change.")
+		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("This workspace has no Team or Business plan to change.", "Cet espace de travail n’a pas de forfait Team ou Business à modifier."))
 	case "subscription_not_cancellable":
-		return newError(apiErr.Code, exitFailure, "The plan cannot be changed now: it is waiting for its first payment or has already ended.")
+		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("The plan cannot be changed now: it is waiting for its first payment or has already ended.", "Le forfait ne peut pas être modifié maintenant : il attend son premier paiement ou a déjà pris fin."))
 	case "subscription_change_requires_person":
-		return newError(apiErr.Code, exitAccessDenied, "Cancelling or resuming a plan needs a person signed in, not an API key.")
+		cliErr = newError(apiErr.Code, exitAccessDenied, "%s", a.text("Cancelling or resuming a plan needs a person signed in, not an API key.", "Annuler ou garder un forfait exige une personne connectée, pas une clé d’API."))
 	case "operation_conflict":
-		return newError(apiErr.Code, exitFailure, "That --operation-id was already used for a different request. Use a new one.")
+		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("That --operation-id was already used for a different request. Use a new one.", "Cet --operation-id a déjà servi pour une autre demande. Utilisez-en un nouveau."))
+	case "operation_superseded":
+		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("The plan changed since this request started. Check `rzv billing` and run the command again with a new --operation-id if needed.", "Le forfait a changé depuis le début de cette demande. Vérifiez `rzv billing` et relancez la commande avec un nouvel --operation-id au besoin."))
 	case "provider_unavailable":
-		return newError(apiErr.Code, exitUnavailable, "The payment provider did not confirm the change. Retry with --operation-id %s.", operationID)
+		cliErr = newError(apiErr.Code, exitUnavailable, "%s", a.text("The payment provider did not confirm the change. It may still go through; retry with the same --operation-id.", "Le fournisseur de paiement n’a pas confirmé la modification. Elle pourrait tout de même aboutir; réessayez avec le même --operation-id."))
 	case "permission_required":
-		return newError(apiErr.Code, exitAccessDenied, "Only workspace owners and administrators can cancel or resume the plan.")
+		cliErr = newError(apiErr.Code, exitAccessDenied, "%s", a.text("Only workspace owners and administrators can cancel or resume the plan.", "Seuls les propriétaires et les administrateurs de l’espace de travail peuvent annuler ou garder le forfait."))
+	default:
+		mapped := apiError(err, "")
+		if !errors.As(mapped, &cliErr) {
+			return mapped
+		}
 	}
-	return apiError(err, "")
+	cliErr.Message += "\n" + fmt.Sprintf(a.text("Operation ID: %s", "ID d’opération : %s"), display(operationID))
+	return cliErr
+}
+
+// endsOn is the period end as a UTC date.
+func (a *app) endsOn(value *string) string {
+	if value == nil || *value == "" {
+		return a.text("the end of the paid period", "la fin de la période payée")
+	}
+	if at, err := time.Parse(time.RFC3339, *value); err == nil {
+		return at.UTC().Format(time.DateOnly) + " (UTC)"
+	}
+	return display(*value)
 }
 
 func newOperationID() string {
@@ -130,11 +160,4 @@ func newOperationID() string {
 		panic(err)
 	}
 	return "cli-" + hex.EncodeToString(raw[:])
-}
-
-func endsOn(value *string) string {
-	if value == nil || *value == "" {
-		return "the end of the paid period"
-	}
-	return display(*value) + " (UTC)"
 }
