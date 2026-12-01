@@ -26,6 +26,10 @@ const billingUsage = `Usage:
   rzv billing checkout --pack <id> --operation-id <id> [--workspace <id>] [--json]
                                                                 Start a hosted checkout
   rzv billing portal [--workspace <id>] [--json]                Open the provider billing portal link
+  rzv billing cancel --yes [--reason <reason>] [--feedback <text>] [--come-back <yes|maybe|no>] [--operation-id <id>] [--workspace <id>] [--json]
+                                                                Cancel the Team or Business plan at the end of its paid period
+  rzv billing resume [--operation-id <id>] [--workspace <id>] [--json]
+                                                                Keep the plan: withdraw a scheduled cancellation
   rzv billing codes redeem --code-file <path> [--workspace <id>] [--json]
                                                                 Redeem a promo code or prepaid voucher
 
@@ -85,6 +89,10 @@ func runBilling(a *app, cmd *command) error {
 		return runBillingCheckout(a, cmd)
 	case cmd.args[0] == "portal":
 		return runBillingPortal(a, cmd)
+	case cmd.args[0] == "cancel":
+		return runBillingCancel(a, cmd)
+	case cmd.args[0] == "resume":
+		return runBillingResume(a, cmd)
 	case len(cmd.args) > 1 && cmd.args[0] == "codes" && cmd.args[1] == "redeem":
 		return billingCodesRedeem(a, cmd)
 	default:

@@ -2,6 +2,12 @@
 
 Releases of the `rzv` executable, newest first. Each release lists its files and SHA-256 checksums on its [GitHub release page](https://github.com/Runzivo/rzv-cli/releases).
 
+## Unreleased
+
+### Added
+
+- `rzv billing cancel --yes` cancels the workspace's Team or Business plan at the end of its paid period, with an optional exit survey (`--reason`, `--feedback`, `--come-back`), and `rzv billing resume` keeps the plan before the period ends. Both need an owner or administrator signed in as a person. See [Billing](docs/billing.md#cancelling-a-plan).
+
 ## release-2026-11-26-020144 (rzv 0.32.0), 2026-11-26
 
 ### Added

@@ -12,6 +12,8 @@
 | `rzv billing marketplace claim --account-id <id>` | Links a held purchase to this workspace. Owner only; needs a recent sign-in.                                                                                  |
 | `rzv billing checkout`                            | Starts a hosted checkout: `--pack <id> --operation-id <id>`. Reuse the same `--operation-id` when retrying.                                                   |
 | `rzv billing portal`                              | A link to the payment provider's billing portal. Do not store it.                                                                                             |
+| `rzv billing cancel --yes`                        | Cancels the Team or Business plan at the end of its paid period. See [Cancelling a plan](#cancelling-a-plan).                                                 |
+| `rzv billing resume`                              | Keeps the plan: withdraws a scheduled cancellation before the period ends.                                                                                    |
 | `rzv billing codes redeem --code-file <path>`     | Redeem a promo code or prepaid voucher.                                                                                                                       |
 
 Checkout and portal links are sign-in capabilities. Live payments stay off until Runzivo enables them.
@@ -31,5 +33,16 @@ Code redemption requires the workspace's `billing:write` permission. It works wi
 - Both need a workspace owner signed in as a person. API keys are refused.
 - `claim` also needs a fresh confirmation, as do `country set`, `country reset`, `auto-recharge set` and `portal`. In a terminal, `rzv` asks for a code sent to your email; see [Confirming an action with an emailed code](step-up.md).
 - Refusals: this workspace is not connected to that GitHub account, no held purchase for that account (linked elsewhere, cancelled or none), or the workspace already has another active plan. Each exits non-zero with a one-line reason.
+
+## Cancelling a plan
+
+- `rzv billing cancel --yes` cancels the workspace's Team or Business plan at the end of its paid period. Without `--yes` it only explains what would happen.
+- The plan, its included minutes and credit stay usable until the period ends. Nothing is refunded.
+- Optional exit survey: `--reason <too_expensive|missing_feature|switching_provider|not_using_enough|performance_reliability|temporary_pause|other>`, `--feedback <text>` (at most 1000 characters) and `--come-back <yes|maybe|no>`.
+- `rzv billing resume` withdraws the cancellation before the period ends, so the plan renews as usual.
+- Both need a workspace owner or administrator signed in as a person and a fresh confirmation; API keys are refused.
+- `--operation-id <id>` makes a retry safe; `rzv` generates one when it is omitted and prints it when the payment provider does not answer.
+- `--json` prints `{"workspace_id", "operation_id", "subscription_change":{"operation_id","subscription_id","action","cancel_at_period_end","cancels_at","period_end"}}`.
+- Refusals: a GitHub Marketplace plan (change it on GitHub), a complimentary plan (contact support), no plan, or a plan still waiting for its first payment.
 
 Back to [Workspace commands](workspace-commands.md).
