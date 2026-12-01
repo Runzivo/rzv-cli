@@ -22,7 +22,7 @@ func TestBillingCancelAndResume(t *testing.T) {
 	if code, _, errOut := h.run("billing", "cancel"); code != exitUsage || !strings.Contains(errOut, "--yes") || len(seen) != 0 {
 		t.Fatalf("cancel without --yes: %d %q sent=%d", code, errOut, len(seen))
 	}
-	if code, out, errOut := h.run("billing", "cancel", "--yes", "--reason", "too_expensive", "--feedback", "Cheaper please", "--come-back", "maybe", "--operation-id", "op-1"); code != 0 || !strings.Contains(out, "stays active until 2026-12-31 (UTC);") || !strings.Contains(out, "rzv billing resume") {
+	if code, out, errOut := h.run("billing", "cancel", "--yes", "--reason", "too_expensive", "--feedback", "Cheaper please", "--come-back", "maybe", "--operation-id", "op-1"); code != 0 || !strings.Contains(out, "at the end of the current billing period, on 2026-12-31 (UTC);") || !strings.Contains(out, "No automatic prorated refund is issued") || !strings.Contains(out, "rzv billing resume") {
 		t.Fatalf("cancel: %d %q %q", code, out, errOut)
 	}
 	survey, _ := seen[0]["survey"].(map[string]any)

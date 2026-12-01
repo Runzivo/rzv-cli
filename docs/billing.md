@@ -12,7 +12,7 @@
 | `rzv billing marketplace claim --account-id <id>` | Links a held purchase to this workspace. Owner only; needs a recent sign-in.                                                                                  |
 | `rzv billing checkout`                            | Starts a hosted checkout: `--pack <id> --operation-id <id>`. Reuse the same `--operation-id` when retrying.                                                   |
 | `rzv billing portal`                              | A link to the payment provider's billing portal. Do not store it.                                                                                             |
-| `rzv billing cancel --yes`                        | Cancels the Team or Business plan at the end of its paid period. See [Cancelling a plan](#cancelling-a-plan).                                                 |
+| `rzv billing cancel --yes`                        | Cancels the Team or Business plan at the end of the current billing period. See [Cancelling a plan](#cancelling-a-plan).                                      |
 | `rzv billing resume`                              | Keeps the plan: withdraws a scheduled cancellation before the period ends.                                                                                    |
 | `rzv billing codes redeem --code-file <path>`     | Redeem a promo code or prepaid voucher.                                                                                                                       |
 
@@ -36,8 +36,9 @@ Code redemption requires the workspace's `billing:write` permission. It works wi
 
 ## Cancelling a plan
 
-- `rzv billing cancel --yes` cancels the workspace's Team or Business plan at the end of its paid period. Without `--yes` it only explains what would happen.
-- The plan, its included minutes and credit stay usable until the period ends. Nothing is refunded.
+- `rzv billing cancel --yes` cancels the workspace's Team or Business plan. The cancellation takes effect at the end of the current billing period, and the command prints that date. Without `--yes` it only explains what would happen.
+- The plan, its included minutes and credit stay usable until the period ends. No automatic prorated refund is issued, subject to Runzivo's refund policy and applicable law.
+- Owners and admins get a confirmation email for each cancellation and each resumption.
 - Optional exit survey: `--reason <too_expensive|missing_feature|switching_provider|not_using_enough|performance_reliability|temporary_pause|other>`, `--feedback <text>` (at most 1000 characters) and `--come-back <yes|maybe|no>`.
 - `rzv billing resume` withdraws the cancellation before the period ends, so the plan renews as usual.
 - Both need a workspace owner or administrator signed in as a person and a fresh confirmation; API keys are refused.

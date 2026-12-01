@@ -46,8 +46,8 @@ func runBillingCancel(a *app, cmd *command) error {
 	}
 	if !cmd.flags["yes"] {
 		return usageError("%s", a.text(
-			"This cancels the workspace's plan at the end of its paid period. The plan, its included minutes and credit stay usable until then; nothing is refunded. Run again with --yes to cancel.",
-			"Cette commande annule le forfait de l’espace de travail à la fin de la période payée. Le forfait, ses minutes incluses et le crédit restent utilisables d’ici là; rien n’est remboursé. Relancez la commande avec --yes pour annuler.")+"\n"+billingCancelUsage)
+			"This cancels the workspace's plan. The cancellation takes effect at the end of the current billing period; the plan, its included minutes and credit stay usable until then. No automatic prorated refund is issued, subject to our refund policy and applicable law. Run again with --yes to cancel.",
+			"Cette commande annule le forfait de l’espace de travail. L’annulation prend effet à la fin de la période de facturation en cours; le forfait, ses minutes incluses et le crédit restent utilisables d’ici là. Aucun remboursement automatique au prorata n’est émis, sous réserve de notre politique de remboursement et des lois applicables. Relancez la commande avec --yes pour annuler.")+"\n"+billingCancelUsage)
 	}
 	operationID := cmd.options["operation-id"]
 	if operationID == "" {
@@ -70,8 +70,8 @@ func runBillingCancel(a *app, cmd *command) error {
 		ends = result.PeriodEnd
 	}
 	text := fmt.Sprintf(a.text(
-		"We're sorry to see you go. The plan for workspace %s is cancelled and stays active until %s; its included minutes and credit stay usable until then.\nChanged your mind? Run `rzv billing resume` before then.",
-		"Nous sommes désolés de vous voir partir. Le forfait de l’espace de travail %s est annulé et reste actif jusqu’au %s; ses minutes incluses et le crédit restent utilisables d’ici là.\nVous avez changé d’avis? Lancez `rzv billing resume` avant cette date."),
+		"We're sorry to see you go. The plan for workspace %s is cancelled. The cancellation takes effect at the end of the current billing period, on %s; its included minutes and credit stay usable until then. No automatic prorated refund is issued, subject to our refund policy and applicable law.\nChanged your mind? Run `rzv billing resume` before then.",
+		"Nous sommes désolés de vous voir partir. Le forfait de l’espace de travail %s est annulé. L’annulation prend effet à la fin de la période de facturation en cours, le %s; ses minutes incluses et le crédit restent utilisables d’ici là. Aucun remboursement automatique au prorata n’est émis, sous réserve de notre politique de remboursement et des lois applicables.\nVous avez changé d’avis? Lancez `rzv billing resume` avant cette date."),
 		display(id), a.endsOn(ends))
 	a.output(cmd, map[string]any{"workspace_id": id, "operation_id": operationID, "subscription_change": result}, text)
 	return nil
