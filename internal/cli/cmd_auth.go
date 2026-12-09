@@ -151,18 +151,18 @@ func runLogin(a *app, cmd *command) error {
 		if prev.SelectedWorkspace != "" {
 			if client, cErr := a.client(creds.APIBaseURL, creds.AccessToken); cErr == nil {
 				if memberships, mErr := client.Memberships(a.ctx); mErr == nil {
-				for _, m := range memberships {
-					if m.TenantID == prev.SelectedWorkspace {
-						creds.SelectedWorkspace = prev.SelectedWorkspace
-						break
+					for _, m := range memberships {
+						if m.TenantID == prev.SelectedWorkspace {
+							creds.SelectedWorkspace = prev.SelectedWorkspace
+							break
+						}
+					}
+					if creds.SelectedWorkspace == "" && !isNonInteractive(a, cmd) && !cmd.flags["json"] && cmd.options["output"] == "" && len(memberships) > 0 {
+						if chosen, fErr := selectWorkspaceFuzzy(memberships); fErr == nil {
+							creds.SelectedWorkspace = chosen.TenantID
+						}
 					}
 				}
-				if creds.SelectedWorkspace == "" && !isNonInteractive(a, cmd) && !cmd.flags["json"] && cmd.options["output"] == "" && len(memberships) > 0 {
-					if chosen, fErr := selectWorkspaceFuzzy(memberships); fErr == nil {
-						creds.SelectedWorkspace = chosen.TenantID
-					}
-				}
-			}
 			}
 		}
 	}
