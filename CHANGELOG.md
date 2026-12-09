@@ -4,6 +4,15 @@ Releases of the `rzv` executable, newest first. Each release lists its files and
 
 ## Unreleased
 
+## [0.33.0] - 2026-12-08
+
+### Added
+
+- Global `--output` / `-o` (`table`, `json`, `yaml`, `text`, `tsv`), `--wide`, `--query` (JMESPath), `--no-color`, and `--non-interactive` flags with `RZV_DEFAULT_OUTPUT` and per-profile `defaultOutput` precedence.
+- Automatic workspace restoration on `rzv login` re-authentication and interactive fuzzy workspace selection via `github.com/zsoftly/go-fuzzyfinder@v0.1.0` in `rzv login` and `rzv workspaces select`.
+- `rzv completion <bash|zsh|fish|powershell>` shell completion command.
+- EN/FR documentation updates in `README.md`.
+
 ### Added
 
 - `rzv billing cancel --yes` cancels the workspace's Team or Business plan at the end of the current billing period, with an optional exit survey (`--reason`, `--feedback`, `--come-back`), and `rzv billing resume` keeps the plan before the period ends. Both need an owner or administrator signed in as a person. See [Billing](docs/billing.md#cancelling-a-plan).
