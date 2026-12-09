@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"sort"
 	"strings"
 	"text/tabwriter"
 
@@ -198,9 +199,14 @@ func renderGenericText(w io.Writer, data any, sep string) error {
 		}
 		return nil
 	case map[string]any:
-		var parts []string
-		for _, val := range v {
-			parts = append(parts, fmt.Sprint(val))
+		keys := make([]string, 0, len(v))
+		for k := range v {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		parts := make([]string, 0, len(keys))
+		for _, k := range keys {
+			parts = append(parts, fmt.Sprint(v[k]))
 		}
 		_, err := fmt.Fprintln(w, strings.Join(parts, sep))
 		return err

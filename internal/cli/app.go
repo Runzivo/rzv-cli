@@ -97,6 +97,11 @@ func Run(ctx context.Context, argv []string, deps Deps) int {
 		}
 		return a.fail(cmd, usageError("Unknown command %q. Run `rzv help`.", cmd.name))
 	}
+	if cmd.options["output"] != "" {
+		if _, err := resolveOutputFormat(a, cmd, ""); err != nil {
+			return a.fail(cmd, err)
+		}
+	}
 	if cmd.flags["help"] {
 		usage := commandUsage[name]
 		// A subcommand with its own usage, such as `runners profiles`.

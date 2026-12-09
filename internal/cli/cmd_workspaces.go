@@ -208,7 +208,7 @@ func workspacesList(a *app, cmd *command) error {
 		if m.TenantID == creds.SelectedWorkspace {
 			active = "*"
 		}
-		kind := string(m.Kind)
+		kind := display(string(m.Kind))
 		if kind == "" {
 			kind = "-"
 		}
