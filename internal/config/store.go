@@ -38,6 +38,7 @@ type Credentials struct {
 	RefreshToken      string    `json:"refreshToken,omitempty"`
 	RefreshExpiresAt  time.Time `json:"refreshExpiresAt,omitzero"`
 	SelectedWorkspace string    `json:"selectedAccountId,omitempty"`
+	DefaultOutput     string    `json:"defaultOutput,omitempty"`
 }
 
 func (c *Credentials) valid() bool {

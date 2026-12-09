@@ -97,6 +97,11 @@ func Run(ctx context.Context, argv []string, deps Deps) int {
 		}
 		return a.fail(cmd, usageError("Unknown command %q. Run `rzv help`.", cmd.name))
 	}
+	if cmd.options["output"] != "" {
+		if _, err := resolveOutputFormat(a, cmd, ""); err != nil {
+			return a.fail(cmd, err)
+		}
+	}
 	if cmd.flags["help"] {
 		usage := commandUsage[name]
 		// A subcommand with its own usage, such as `runners profiles`.
@@ -140,6 +145,21 @@ func (a *app) fail(cmd *command, err error) int {
 
 // output writes value as one JSON object with --json, otherwise text.
 func (a *app) output(cmd *command, value any, text string) {
+	if cmd != nil && (cmd.options["output"] != "" || cmd.options["query"] != "" || a.Getenv("RZV_DEFAULT_OUTPUT") != "") {
+		profileDefault := ""
+		if a.Store != nil {
+			if creds, err := a.Store.Read(); err == nil && creds != nil {
+				profileDefault = creds.DefaultOutput
+			}
+		}
+		if format, err := resolveOutputFormat(a, cmd, profileDefault); err == nil {
+			if format != OutputTable || cmd.options["query"] != "" {
+				if err := renderOutput(a.Stdout, format, cmd.flags["wide"], cmd.options["query"], value, nil); err == nil {
+					return
+				}
+			}
+		}
+	}
 	if cmd.json() {
 		writeJSON(a.Stdout, value)
 		return

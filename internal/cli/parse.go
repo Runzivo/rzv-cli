@@ -19,8 +19,8 @@ type command struct {
 	hasProfile bool
 }
 
-// shortOptions are the one-letter spellings of --profile and --workspace.
-var shortOptions = map[string]string{"-p": "profile", "-w": "workspace"}
+// shortOptions are the one-letter spellings of --profile, --workspace, and --output.
+var shortOptions = map[string]string{"-p": "profile", "-w": "workspace", "-o": "output"}
 
 // booleanOptions never consume the next argument as a value.
 var booleanOptions = map[string]bool{
@@ -38,6 +38,9 @@ var booleanOptions = map[string]bool{
 	"refresh":                 true,
 	"reset":                   true,
 	"yes":                     true,
+	"wide":                    true,
+	"no-color":                true,
+	"non-interactive":         true,
 }
 
 func parse(argv []string) (*command, error) {
@@ -102,7 +105,15 @@ func parse(argv []string) (*command, error) {
 
 // allow rejects any option or flag not in the allowed list.
 func (c *command) allow(names ...string) error {
-	allowed := map[string]bool{"json": true, "help": true}
+	allowed := map[string]bool{
+		"json":            true,
+		"help":            true,
+		"output":          true,
+		"wide":            true,
+		"query":           true,
+		"no-color":        true,
+		"non-interactive": true,
+	}
 	for _, n := range names {
 		allowed[n] = true
 	}
