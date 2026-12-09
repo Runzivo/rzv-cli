@@ -194,9 +194,28 @@ func workspacesList(a *app, cmd *command) error {
 	if creds.SelectedWorkspace != "" {
 		selected = creds.SelectedWorkspace
 	}
-	a.output(cmd, map[string]any{"workspaces": memberships, "selected_workspace_id": selected},
-		a.renderWorkspaces(memberships, creds.SelectedWorkspace))
-	return nil
+	if (len(memberships) == 0 || (isNonInteractive(a, cmd) && cmd.options["output"] == "" && !cmd.flags["wide"] && cmd.options["query"] == "" && a.Getenv("RZV_DEFAULT_OUTPUT") == "")) && !cmd.json() {
+		a.output(cmd, map[string]any{"workspaces": memberships, "selected_workspace_id": selected},
+			a.renderWorkspaces(memberships, creds.SelectedWorkspace))
+		return nil
+	}
+	tbl := &TableDef{
+		Columns:     []string{"NAME", "SLUG", "ROLE", "KIND", "ACTIVE"},
+		WideColumns: []string{"ID", "NAME", "SLUG", "ROLE", "KIND", "ACTIVE"},
+	}
+	for _, m := range memberships {
+		active := ""
+		if m.TenantID == creds.SelectedWorkspace {
+			active = "*"
+		}
+		kind := string(m.Kind)
+		if kind == "" {
+			kind = "-"
+		}
+		tbl.Rows = append(tbl.Rows, []string{display(m.TenantName), display(m.TenantSlug), display(m.Role), kind, active})
+		tbl.WideRows = append(tbl.WideRows, []string{display(m.TenantID), display(m.TenantName), display(m.TenantSlug), display(m.Role), kind, active})
+	}
+	return a.outputResource(cmd, map[string]any{"workspaces": memberships, "selected_workspace_id": selected}, tbl)
 }
 
 func (a *app) renderWorkspaces(memberships []api.Membership, selected string) string {
@@ -222,10 +241,9 @@ func workspacesSelect(a *app, cmd *command) error {
 	if err := cmd.allow(); err != nil {
 		return err
 	}
-	if err := cmd.expectArgs(2, "rzv workspaces select <workspace> [--json]"); err != nil {
-		return err
+	if len(cmd.args) != 1 && len(cmd.args) != 2 {
+		return usageError("Usage: rzv workspaces select [<workspace>] [--json]")
 	}
-	id := cmd.args[1]
 	client, _, err := a.humanClient()
 	if err != nil {
 		return err
@@ -234,13 +252,25 @@ func workspacesSelect(a *app, cmd *command) error {
 	if err != nil {
 		return apiError(err, "")
 	}
-	// Resolve the reference before saving the id.
-	id, err = a.matchWorkspace(memberships, id)
-	if err != nil {
-		return err
-	}
-	if id == "" {
-		return accessError("You are not a member of workspace %s.", display(cmd.args[1]))
+	var id string
+	if len(cmd.args) == 1 {
+		if isNonInteractive(a, cmd) {
+			return usageError("Usage: rzv workspaces select <workspace> [--json]")
+		}
+		chosen, fErr := selectWorkspaceFuzzy(memberships)
+		if fErr != nil {
+			return fErr
+		}
+		id = chosen.TenantID
+	} else {
+		// Resolve the reference before saving the id.
+		id, err = a.matchWorkspace(memberships, cmd.args[1])
+		if err != nil {
+			return err
+		}
+		if id == "" {
+			return accessError("You are not a member of workspace %s.", display(cmd.args[1]))
+		}
 	}
 	if err := a.Store.Update(a.ctx, credentialLockWait, func(c *config.Credentials) error { c.SelectedWorkspace = id; return nil }); err != nil {
 		return err

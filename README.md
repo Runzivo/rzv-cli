@@ -66,3 +66,10 @@ Runzivo is in Early Access. Sign in with your Runzivo account, then select a wor
 ## License
 
 Proprietary. See [LICENSE](LICENSE). Open-source components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Output, Querying & Shell Completion (EN / FR)
+
+- **Global output formats / Formats de sortie globaux**: `--output <table|json|yaml|text|tsv>` (`-o`), `--wide`, `--query <jmespath>`, `--no-color`, `--non-interactive`.
+- **Environment / Environnement**: `RZV_DEFAULT_OUTPUT`, `NO_COLOR`, `RZV_NON_INTERACTIVE`.
+- **Interactive workspace selector / Sélecteur interactif**: `rzv workspaces select` (uses `github.com/zsoftly/go-fuzzyfinder`).
+- **Shell completion / Complétion shell**: `rzv completion <bash|zsh|fish|powershell>`.

@@ -140,6 +140,21 @@ func (a *app) fail(cmd *command, err error) int {
 
 // output writes value as one JSON object with --json, otherwise text.
 func (a *app) output(cmd *command, value any, text string) {
+	if cmd != nil && (cmd.options["output"] != "" || cmd.options["query"] != "" || a.Getenv("RZV_DEFAULT_OUTPUT") != "") {
+		profileDefault := ""
+		if a.Store != nil {
+			if creds, err := a.Store.Read(); err == nil && creds != nil {
+				profileDefault = creds.DefaultOutput
+			}
+		}
+		if format, err := resolveOutputFormat(a, cmd, profileDefault); err == nil {
+			if format != OutputTable || cmd.options["query"] != "" {
+				if err := renderOutput(a.Stdout, format, cmd.flags["wide"], cmd.options["query"], value, nil); err == nil {
+					return
+				}
+			}
+		}
+	}
 	if cmd.json() {
 		writeJSON(a.Stdout, value)
 		return
