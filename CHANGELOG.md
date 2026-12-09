@@ -2,9 +2,7 @@
 
 Releases of the `rzv` executable, newest first. Each release lists its files and SHA-256 checksums on its [GitHub release page](https://github.com/Runzivo/rzv-cli/releases).
 
-## Unreleased
-
-## [0.33.0] - 2026-12-08
+## release-2026-12-09-021220 (rzv 0.33.0), 2026-12-09
 
 ### Added
 
@@ -12,9 +10,6 @@ Releases of the `rzv` executable, newest first. Each release lists its files and
 - Automatic workspace restoration on `rzv login` re-authentication and interactive fuzzy workspace selection via `github.com/zsoftly/go-fuzzyfinder@v0.1.0` in `rzv login` and `rzv workspaces select`.
 - `rzv completion <bash|zsh|fish|powershell>` shell completion command.
 - EN/FR documentation updates in `README.md`.
-
-### Added
-
 - `rzv billing cancel --yes` cancels the workspace's Team or Business plan at the end of the current billing period, with an optional exit survey (`--reason`, `--feedback`, `--come-back`), and `rzv billing resume` keeps the plan before the period ends. Both need an owner or administrator signed in as a person. See [Billing](docs/billing.md#cancelling-a-plan).
 
 ## release-2026-11-26-020144 (rzv 0.32.0), 2026-11-26
