@@ -118,7 +118,7 @@ func (a *app) subscriptionChangeError(err error, operationID string) error {
 	case "subscription_managed_by_github":
 		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("This plan is billed through GitHub Marketplace. Change or cancel it on GitHub.", "Ce forfait est facturé par GitHub Marketplace. Modifiez-le ou annulez-le sur GitHub."))
 	case "subscription_complimentary":
-		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("This is a complimentary plan from Runzivo. Contact support to change it.", "Ce forfait est offert par Runzivo. Communiquez avec le soutien pour le modifier."))
+		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("Runzivo set up this plan for your workspace. Contact support to change it.", "Runzivo a configuré ce forfait pour votre espace de travail. Communiquez avec le soutien pour le modifier."))
 	case "subscription_not_found":
 		cliErr = newError(apiErr.Code, exitFailure, "%s", a.text("This workspace has no Team or Business plan to change.", "Cet espace de travail n’a pas de forfait Team ou Business à modifier."))
 	case "subscription_not_cancelled":
